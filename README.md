@@ -54,6 +54,19 @@ npm install
 npm run web        # 打开 http://127.0.0.1:7777/
 ```
 
+**C. 发版（自动打包 + Release）**
+
+```bash
+# 改完 package.json 里的 version 后
+git tag -a v1.2.22 -m "Runge Torrent 1.2.22"
+git push origin v1.2.22
+```
+
+推 tag 后 GitHub Actions 会自动：装依赖 → 下载便携 Node 运行时 → electron-packager 打包 →
+注入 `runtime/node.exe` → **真实拉起打包后的服务校验 `/api/config`** → 压缩成
+`RungeTorrent-<版本>-win-x64-portable.zip` → 发布 Release。
+也可以手动在 Actions 页点 `Run with workflow_dispatch`（勾 `with_ffmpeg` 会额外塞进 ffmpeg.exe）。
+
 > 打包需要本机可执行 Electron；`npm run dist` 等价于
 > `electron-packager . "Runge Torrent" --platform=win32 --arch=x64 --icon=public/assets/icon.ico --out=dist --overwrite --no-asar`
 > 便携版把 `runtime/node.exe`（Node 22）放进包里，启动时用独立 node 进程跑下载内核 —— Electron 内置的 Node 会让 WebTorrent 崩，这是刻意的架构选择。
