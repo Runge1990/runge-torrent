@@ -1,0 +1,20 @@
+Runge Torrent
+Copyright (C) 2026 Runge (GitHub: @Runge1990)
+
+本软件以 GNU Affero 通用公共许可证第 3 版（AGPL-3.0，全文见 LICENSE）授权，
+并同时提供商业授权（闭源商用，见 COMMERCIAL-LICENSE.md）。
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along
+with this program. If not, see <https://www.gnu.org/licenses/>.
+
+第三方组件（Electron、WebTorrent、Express、ffmpeg 等）保留各自原有许可，
+其版权归各自作者所有。
