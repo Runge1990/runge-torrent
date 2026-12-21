@@ -1,0 +1,37 @@
+{
+  "name": "runge-torrent",
+  "version": "1.2.21",
+  "private": false,
+  "type": "module",
+  "description": "Runge Torrent · 磁力/种子下载 + 边下边播桌面播放器（个人免费，商用需授权）",
+  "main": "desktop/main.js",
+  "author": "Runge (@Runge1990)",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Runge1990/runge-torrent.git"
+  },
+  "homepage": "https://github.com/Runge1990/runge-torrent",
+  "keywords": [
+    "bittorrent",
+    "magnet",
+    "webtorrent",
+    "electron",
+    "video-player",
+    "streaming",
+    "windows"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "web": "node server.js",
+    "dist": "electron-packager . \"Runge Torrent\" --platform=win32 --arch=x64 --icon=public/assets/icon.ico --out=dist --overwrite --no-asar"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "webtorrent": "^3.0.21"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^33.4.11"
+  }
+}

@@ -1,0 +1,23 @@
+# 依赖与构建产物
+node_modules/
+dist/
+runtime/
+package-lock.json.bak
+
+# 运行时数据：任务状态、配置、种子缓存、封面、日志
+data/
+downloads/
+*.log
+
+# 截图与本地调试脚本
+shots/
+tools/probe-*.mjs
+tools/raw-test*.mjs
+tools/live-user-magnet.mjs
+tools/shot/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

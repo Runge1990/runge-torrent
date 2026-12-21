@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Runge Torrent · 磁力下载与边下边播</title>
+<link rel="stylesheet" href="/styles.css?v=1.2.21" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238A63FF'/%3E%3Cstop offset='1' stop-color='%233C8BFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Cpath d='M40 30l30 20-30 20z' fill='%23fff'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="titlebar" class="titlebar" hidden>
+  <div class="tb-brand">
+    <img class="tb-logo" src="/assets/logo-icon.png" alt="" />
+    <b>Runge Torrent</b>
+    <span>磁力下载 · 边下边播</span>
+  </div>
+  <div class="tb-drag"></div>
+  <div class="tb-actions">
+    <button id="tbMin" title="最小化">
+      <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+    <button id="tbMax" title="最大化">
+      <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1.4"/></svg>
+    </button>
+    <button id="tbClose" class="tb-close" title="关闭">
+      <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+    </button>
+  </div>
+</div>
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="grid"></span>
+  <span class="whitewash"></span>
+</div>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <img class="logo-img" src="/assets/logo-icon.png" alt="Runge Torrent" />
+      <div class="brand-text">
+        <b>Runge Torrent</b>
+        <span>磁力下载 · 边下边播</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="transfers">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="14" cy="18" r="2"/>
+        </svg>
+        <span>传输列表</span><em id="navCount" class="pill">0</em>
+      </button>
+      <button class="nav-item" data-view="library">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>媒体库</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>
+        </svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="orb-wrap">
+        <svg class="orb" viewBox="0 0 72 72">
+          <defs>
+            <linearGradient id="orbGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#38A0FF"/>
+            </linearGradient>
+          </defs>
+          <circle cx="36" cy="36" r="30" stroke="rgba(255,255,255,.09)" stroke-width="5" fill="none"/>
+          <circle id="orbArc" cx="36" cy="36" r="30" stroke="url(#orbGrad)" stroke-width="5" fill="none"
+                  stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 36 36)"/>
+        </svg>
+        <div class="orb-text">
+          <b id="railDown">0 B/s</b>
+          <span id="railUp">↑ 0 B/s</span>
+        </div>
+      </div>
+      <div class="rail-tip">本地引擎运行中 · <span id="railTasks">0 个任务</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="url-box">
+        <svg class="url-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/>
+        </svg>
+        <input id="magnetInput" type="text" spellcheck="false" placeholder="粘贴磁力链接（magnet:?xt=urn:btih:…）或 40 位 info hash，回车添加" />
+        <button id="pasteBtn" class="ghost-btn" title="从剪贴板粘贴">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M8 5H6.5A2.5 2.5 0 004 7.5v11A2.5 2.5 0 006.5 21h11a2.5 2.5 0 002.5-2.5v-11A2.5 2.5 0 0017.5 5H16"/>
+          </svg>
+          粘贴
+        </button>
+        <button id="addBtn" class="primary-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          添加
+        </button>
+      </div>
+      <button id="openFileBtn" class="outline-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2v-8"/><path d="M15 3h6v6M21 3l-8 8"/>
+        </svg>
+        种子文件
+      </button>
+      <input id="fileInput" type="file" accept=".torrent" hidden />
+    </header>
+
+    <div class="scroll">
+      <!-- 传输列表 -->
+      <section id="view-transfers" class="view">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-ico down">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-4.5-4.5M12 16l4.5-4.5M4 20h16"/></svg>
+            </div>
+            <div class="stat-body"><span>当前下载</span><b id="statDown">0 B/s</b></div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico up">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8m0 0l-4.5 4.5M12 8l4.5 4.5M4 4h16"/></svg>
+            </div>
+            <div class="stat-body"><span>当前上传</span><b id="statUp">0 B/s</b></div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico peers">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4"/><path d="M16 5.4A3.2 3.2 0 0116 11M17.5 14.9c2 .7 3.5 2.3 3.5 5.1"/></svg>
+            </div>
+            <div class="stat-body"><span>连接节点</span><b id="statPeers">0</b></div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico done">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div class="stat-body"><span>已完成任务</span><b id="statDone">0</b></div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>传输列表</h2>
+          <div class="seg">
+            <button class="seg-btn active" data-filter="all">全部</button>
+            <button class="seg-btn" data-filter="active">下载中</button>
+            <button class="seg-btn" data-filter="done">已完成</button>
+          </div>
+        </div>
+
+        <div id="taskList" class="task-list"></div>
+
+        <div id="emptyState" class="empty">
+          <div class="empty-art">
+            <div class="glow"></div>
+            <img src="/assets/logo-icon.png" alt="" />
+          </div>
+          <h3>把磁力链接丢进来</h3>
+          <p>支持磁力链接、40 位 info hash、.torrent 种子文件。<br/>添加后即可边下边播，无需等待全部下载完成。</p>
+        </div>
+      </section>
+
+      <!-- 媒体库 -->
+      <section id="view-library" class="view" hidden>
+        <div class="section-head">
+          <h2>媒体库</h2>
+          <div class="head-actions">
+            <span class="hint" id="libraryHint">已下载完成 + 本地添加的视频 / 音频</span>
+          </div>
+        </div>
+        <div id="libraryGrid" class="library-grid is-empty">
+          <button id="addLocalBtn" class="lib-add" type="button">
+            <span class="lib-add-ico">+</span>
+            <b>添加本地文件</b>
+            <small>点击选择，或把电脑里的视频 / 音频拖进窗口</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section id="view-settings" class="view" hidden>
+        <div class="section-head"><h2>设置</h2></div>
+        <div class="settings-grid">
+          <div class="panel">
+            <h3>下载位置</h3>
+            <p class="panel-desc">新任务保存到该目录，修改后对之后添加的任务生效。</p>
+            <div class="field">
+              <input id="downloadPath" type="text" spellcheck="false" />
+            </div>
+            <div class="row">
+              <button id="savePathBtn" class="primary-btn small">保存目录</button>
+              <button id="revealBtn" class="outline-btn small">打开文件夹</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>限速</h3>
+            <p class="panel-desc">0 表示不限速，单位为 KB/s。</p>
+            <div class="field-row">
+              <label>下载限速
+                <div class="field"><input id="downLimit" type="number" min="0" step="100" /></div>
+              </label>
+              <label>上传限速
+                <div class="field"><input id="upLimit" type="number" min="0" step="100" /></div>
+              </label>
+            </div>
+            <button id="saveLimitBtn" class="primary-btn small">保存限速</button>
+          </div>
+
+          <div class="panel">
+            <h3>Tracker 补充</h3>
+            <p class="panel-desc">磁力里自带的 tracker 常被网络屏蔽，导致一直「获取元数据」。这里可再加自己的 tracker，一行或逗号分隔；已内置一批公共 tracker 自动补上。</p>
+            <div class="field">
+              <textarea id="extraTrackers" rows="4" spellcheck="false" placeholder="http://tracker.example.com:6969/announce"></textarea>
+            </div>
+            <div class="row">
+              <button id="saveTrackerBtn" class="primary-btn small">保存 Tracker</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>运行信息</h3>
+            <dl class="kv">
+              <dt>服务地址</dt><dd id="infoPort">—</dd>
+              <dt>Tracker 数量</dt><dd id="infoTrackers">—</dd>
+              <dt>网络状态</dt><dd id="infoNet">检测中…</dd>
+              <dt>ffmpeg（兼容转码）</dt><dd id="infoFfmpeg">检测中…</dd>
+              <dt>版本</dt><dd id="infoVersion">—</dd>
+            </dl>
+          </div>
+
+          <div class="panel">
+            <h3>合规提示</h3>
+            <p class="panel-desc legal">本工具仅提供 BitTorrent 协议下载与本地播放能力，不内置、不索引、不提供任何内容源。请仅用于下载你有权获取的内容（如开源镜像、自有作品、已获授权素材），并遵守所在地区法律法规。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 任务详情抽屉 -->
+<div id="drawerMask" class="mask" hidden></div>
+<aside id="drawer" hidden>
+  <div class="drawer-head">
+    <div>
+      <h3 id="drawerTitle">任务详情</h3>
+      <span id="drawerSub" class="muted"></span>
+    </div>
+    <button id="drawerClose" class="icon-btn" title="关闭">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div id="drawerBody" class="drawer-body"></div>
+</aside>
+
+<!-- 播放器 -->
+<div id="player" class="player" hidden>
+  <div class="player-bg" id="playerBg"></div>
+  <div class="player-top">
+    <div class="player-title">
+      <b id="playerName">—</b>
+      <span id="playerMeta" class="muted"></span>
+    </div>
+    <div class="player-actions">
+      <button id="playerFallback" class="ghost-btn small" hidden>兼容模式</button>
+      <button id="playerClose" class="icon-btn" title="关闭 (Esc)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <video id="video" playsinline></video>
+    <div class="stage-center" id="stageCenter">
+      <button class="big-play" id="bigPlay" title="播放 / 暂停">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" id="iconBig"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="spinner" id="playerSpinner" hidden><span></span></div>
+    <div class="stage-msg" id="stageMsg" hidden></div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="seek" id="seek">
+      <div class="seek-track">
+        <div class="seek-dl" id="seekDl"></div>
+        <div class="seek-buffer" id="seekBuffer"></div>
+        <div class="seek-play" id="seekPlay"><i></i></div>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <button class="icon-btn" id="btnPlay" title="播放/暂停 (空格)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" id="iconPlay"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnBack" title="后退 10 秒 (←)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6v5h5"/><path d="M4.6 11a8 8 0 11.6 6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnFwd" title="前进 10 秒 (→)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5"/><path d="M19.4 11a8 8 0 10-.6 6"/></svg>
+      </button>
+      <div class="time"><span id="tCur">00:00</span><i>/</i><span id="tDur">00:00</span></div>
+      <div class="ctrl-spacer"></div>
+      <div class="vol-wrap">
+        <button class="icon-btn" id="btnMute" title="静音 (M)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6.5 9H4v6h2.5L11 19z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"/></svg>
+        </button>
+        <input id="vol" type="range" min="0" max="1" step="0.01" value="1" />
+      </div>
+      <button class="rate-btn" id="btnRate">1.0×</button>
+      <button class="icon-btn" id="btnPip" title="画中画">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><rect x="12" y="12" width="7" height="6" rx="1.5" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="icon-btn" id="btnFull" title="全屏 (F)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="/app.js?v=1.2.21"></script>
+</body>
+</html>
