@@ -2,11 +2,12 @@
 
 [![Build & Release](https://github.com/Runge1990/runge-torrent/actions/workflows/release.yml/badge.svg)](https://github.com/Runge1990/runge-torrent/actions/workflows/release.yml)
 [![Release](https://img.shields.io/github/v/release/Runge1990/runge-torrent?label=release)](https://github.com/Runge1990/runge-torrent/releases/latest)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20commercial-blue)](./LICENSE)
 
 **Windows 桌面版磁力 / 种子下载器 + 边下边播播放器**，紫蓝色系深色界面。
 本地 BitTorrent 内核，磁力链接复制后自动识别、先看文件清单再选要下的、指哪存哪，**边下边播不用等整片**。
 
-个人使用免费；**商业使用需获得授权**（详见 [LICENSE](./LICENSE)）。
+个人 / 开源商用免费；**闭源商用需商业授权**（双许可，详见 [LICENSE](./LICENSE) 与 [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)）。
 
 > **不想自己编译？** 去 [Releases](https://github.com/Runge1990/runge-torrent/releases/latest) 下载
 > `RungeTorrent-<版本>-win-x64-portable.zip`，解压双击 `Runge Torrent.exe` 即用（已内置 Node 运行时）。
@@ -116,13 +117,13 @@ runge-torrent/
 
 ## 授权
 
-- **个人使用：免费**（学习、研究、自用，含修改与再分发）
-- **商业使用：需书面授权**（企业内部使用、随硬件/服务/课程/会员/广告交付、收费分发、SaaS、集成进商业产品等）
-- 授权咨询：GitHub [@Runge1990](https://github.com/Runge1990) 或公众号「AI长沙学爸」
+本项目采用 **AGPL-3.0 + 商业授权** 双许可：
 
-完整条款见 [LICENSE](./LICENSE)。本协议为「源码可见 + 个人免费 + 商用授权」模式，并非 OSI 认可的开源许可。
+- **个人 / 开源商用：免费** —— 按 [AGPL-3.0](./LICENSE) 使用即可，纯开源自用或愿意开源修改版都不花钱；
+- **闭源商用：需购买商业授权** —— 集成进闭源产品、内部私有部署、SaaS、OEM、贴牌、随硬件/课程/会员交付等不愿开源的情形，请走 [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)；
+- 授权咨询：GitHub [@Runge1990](https://github.com/Runge1990) 或公众号「AI长沙学爸」。
 
-第三方组件（Electron、WebTorrent、Express 等）保留各自原有开源许可。
+第三方组件（Electron、WebTorrent、Express 等）保留各自原有开源许可（主要为 MIT），不受本项目许可影响。
 
 ---
 

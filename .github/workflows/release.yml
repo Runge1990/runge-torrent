@@ -139,4 +139,4 @@ jobs:
 
             已内置 Node 运行时，换电脑拷贝文件夹即可继续用。缺少 ffmpeg 不影响下载与常规播放；需要「兼容模式」时把自己的 `ffmpeg.exe` 放到 `resources\app\runtime\`。
 
-            授权：个人使用免费，商业使用需获得授权，详见仓库 [LICENSE](https://github.com/Runge1990/runge-torrent/blob/main/LICENSE)。
+            授权：AGPL-3.0 + 商业授权双许可。个人与开源商用免费；闭源商用（集成进闭源产品、内部私有部署、SaaS、OEM 等）需购买商业授权，详见 [LICENSE](https://github.com/Runge1990/runge-torrent/blob/main/LICENSE) 与 [COMMERCIAL-LICENSE.md](https://github.com/Runge1990/runge-torrent/blob/main/COMMERCIAL-LICENSE.md)。

@@ -3,10 +3,10 @@
   "version": "1.2.21",
   "private": false,
   "type": "module",
-  "description": "Runge Torrent · 磁力/种子下载 + 边下边播桌面播放器（个人免费，商用需授权）",
+  "description": "Runge Torrent · 磁力/种子下载 + 边下边播桌面播放器（AGPL-3.0 + 商业授权双许可）",
   "main": "desktop/main.js",
   "author": "Runge (@Runge1990)",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "https://github.com/Runge1990/runge-torrent.git"
