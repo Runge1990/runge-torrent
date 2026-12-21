@@ -1,9 +1,16 @@
 # Runge Torrent
 
+[![Build & Release](https://github.com/Runge1990/runge-torrent/actions/workflows/release.yml/badge.svg)](https://github.com/Runge1990/runge-torrent/actions/workflows/release.yml)
+[![Release](https://img.shields.io/github/v/release/Runge1990/runge-torrent?label=release)](https://github.com/Runge1990/runge-torrent/releases/latest)
+
 **Windows 桌面版磁力 / 种子下载器 + 边下边播播放器**，紫蓝色系深色界面。
 本地 BitTorrent 内核，磁力链接复制后自动识别、先看文件清单再选要下的、指哪存哪，**边下边播不用等整片**。
 
 个人使用免费；**商业使用需获得授权**（详见 [LICENSE](./LICENSE)）。
+
+> **不想自己编译？** 去 [Releases](https://github.com/Runge1990/runge-torrent/releases/latest) 下载
+> `RungeTorrent-<版本>-win-x64-portable.zip`，解压双击 `Runge Torrent.exe` 即用（已内置 Node 运行时）。
+> 每个 `v*` 标签由 GitHub Actions 自动打包发布，详见 [.github/workflows/release.yml](.github/workflows/release.yml)。
 
 ![传输列表](docs/screenshot-transfers.png)
 
@@ -63,6 +70,7 @@ npm run web        # 打开 http://127.0.0.1:7777/
 
 ```
 runge-torrent/
+├─ .github/workflows/release.yml  ← 打 tag 自动打包 Windows 便携版并发布 Release
 ├─ desktop/
 │  ├─ main.js            ← Electron 主进程：无边框窗口、窗口控制、内核进程管理与自动重启
 │  └─ preload.cjs        ← 预加载：选目录 / 选文件 / 剪贴板磁力事件

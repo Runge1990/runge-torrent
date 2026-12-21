@@ -1,0 +1,142 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      with_ffmpeg:
+        description: '同时打包 ffmpeg.exe（体积 +100MB，兼容模式/缩略图需要）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Windows 便携版
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node（构建用）
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 读取版本号
+        id: ver
+        shell: pwsh
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "版本: $ver"
+
+      # 程序启动时会去找 resources/app/runtime/node.exe，用独立 Node 进程跑下载内核
+      - name: 准备便携 Node 运行时
+        shell: pwsh
+        run: |
+          $zip = "node-runtime.zip"
+          $url = "https://nodejs.org/dist/v22.23.2/win-x64/node.exe"
+          Write-Host "下载 $url"
+          Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+          New-Item -ItemType Directory -Force runtime | Out-Null
+          Copy-Item $zip runtime/node.exe -Force
+          Get-Item runtime/node.exe | Select-Object Length
+
+      - name: 可选 - 下载 ffmpeg
+        if: ${{ inputs.with_ffmpeg }}
+        shell: pwsh
+        run: |
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
+          Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip -UseBasicParsing
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-tmp -Force
+          $exe = Get-ChildItem ffmpeg-tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $exe.FullName runtime/ffmpeg.exe -Force
+          Get-Item runtime/ffmpeg.exe | Select-Object Length
+
+      - name: 打包 Electron 应用
+        shell: pwsh
+        run: |
+          $ver = '${{ steps.ver.outputs.version }}'
+          npx electron-packager . "Runge Torrent" `
+            --platform=win32 --arch=x64 `
+            --icon="public\assets\icon.ico" `
+            --out="dist" --overwrite --no-asar `
+            --app-version=$ver `
+            --win32metadata.CompanyName="Runge Torrent" `
+            --win32metadata.ProductName="Runge Torrent" `
+            --win32metadata.FileDescription="Runge Torrent 磁力下载与边下边播" `
+            --ignore="^/dist" --ignore="^/data" --ignore="^/downloads" --ignore="^/shots" --ignore="^/docs" --ignore="^/tools" --ignore="^/\.github"
+          if ($LASTEXITCODE -ne 0) { throw "electron-packager 失败" }
+
+      - name: 注入运行时到安装包
+        shell: pwsh
+        run: |
+          $app = "dist\Runge Torrent-win32-x64\resources\app"
+          New-Item -ItemType Directory -Force "$app\runtime" | Out-Null
+          Copy-Item runtime\node.exe "$app\runtime\node.exe" -Force
+          if (Test-Path runtime\ffmpeg.exe) { Copy-Item runtime\ffmpeg.exe "$app\runtime\ffmpeg.exe" -Force }
+
+      - name: 自检（关键文件是否齐全）
+        shell: pwsh
+        run: |
+          $root = "dist\Runge Torrent-win32-x64"
+          $need = @(
+            "Runge Torrent.exe",
+            "resources\app\server.js",
+            "resources\app\public\index.html",
+            "resources\app\runtime\node.exe",
+            "resources\app\package.json"
+          )
+          $missing = @()
+          foreach ($f in $need) { if (-not (Test-Path (Join-Path $root $f))) { $missing += $f } }
+          if ($missing.Count -gt 0) { throw "缺失文件: $($missing -join ', ')" }
+          $ver = (Get-Content "$root\resources\app\package.json" -Raw | ConvertFrom-Json).version
+          Write-Host "包内版本: $ver"
+
+      - name: 压缩为便携包
+        id: zip
+        shell: pwsh
+        run: |
+          $ver = '${{ steps.ver.outputs.version }}'
+          $name = "RungeTorrent-$ver-win-x64-portable.zip"
+          Compress-Archive -Path "dist\Runge Torrent-win32-x64\*" -DestinationPath $name -CompressionLevel Optimal
+          $mb = [math]::Round((Get-Item $name).Length / 1MB, 1)
+          Write-Host "$name : $mb MB"
+          "name=$name" >> $env:GITHUB_OUTPUT
+          "size=$mb" >> $env:GITHUB_OUTPUT
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: RungeTorrent-${{ steps.ver.outputs.version }}-win-x64
+          path: ${{ steps.zip.outputs.name }}
+          if-no-files-found: error
+
+      - name: 发布 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.zip.outputs.name }}
+          name: Runge Torrent ${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+          body: |
+            **Windows 便携版 · 解压即用，无需安装**
+
+            1. 下载下面的 `RungeTorrent-${{ steps.ver.outputs.version }}-win-x64-portable.zip`
+            2. 解压到任意目录（建议非系统盘）
+            3. 双击 `Runge Torrent.exe`
+
+            已内置 Node 运行时，换电脑拷贝文件夹即可继续用。缺少 ffmpeg 不影响下载与常规播放；需要「兼容模式」时把自己的 `ffmpeg.exe` 放到 `resources\app\runtime\`。
+
+            授权：个人使用免费，商业使用需获得授权，详见仓库 [LICENSE](https://github.com/Runge1990/runge-torrent/blob/main/LICENSE)。
