@@ -1,6 +1,6 @@
 param(
-  [string]$Source = "C:\Users\Administrator.DESKTOP-VIVLMOS\DoubaoWork\chats\2026-12-20\new-chat-1\RungeTorrent\public\assets\logo-icon.png",
-  [string]$Out    = "C:\Users\Administrator.DESKTOP-VIVLMOS\DoubaoWork\chats\2026-12-20\new-chat-1\RungeTorrent\public\assets\icon.ico"
+  [string]$Source = (Join-Path $PSScriptRoot '..\public\assets\logo-icon.png'),
+  [string]$Out    = (Join-Path $PSScriptRoot '..\public\assets\icon.ico')
 )
 Add-Type -AssemblyName System.Drawing
 
