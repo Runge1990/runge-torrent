@@ -104,6 +104,32 @@ jobs:
           $ver = (Get-Content "$root\resources\app\package.json" -Raw | ConvertFrom-Json).version
           Write-Host "包内版本: $ver"
 
+      - name: 启动自检（真的把服务跑起来）
+        shell: pwsh
+        run: |
+          $app = "dist\Runge Torrent-win32-x64\resources\app"
+          $node = Join-Path $app "runtime\node.exe"
+          $srv  = Join-Path $app "server.js"
+          $proc = Start-Process -FilePath $node -ArgumentList "`"$srv`"" -PassThru -WindowStyle Hidden
+          $ok = $false
+          for ($i = 0; $i -lt 40; $i++) {
+            Start-Sleep -Milliseconds 500
+            try {
+              $cfg = Invoke-RestMethod -Uri "http://127.0.0.1:7777/api/config" -TimeoutSec 3
+              $ok = $true
+              break
+            } catch {}
+            if ($proc.HasExited) { break }
+          }
+          if (-not $ok) {
+            Get-ChildItem (Join-Path $app "data") -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -ErrorAction SilentlyContinue | Select-Object -Last 20 }
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            throw "打包后的服务没能启动（/api/config 无响应）"
+          }
+          Write-Host "服务已启动：版本=$($cfg.version) 端口=$($cfg.port) 节点=$($cfg.node) 无头模式=OK"
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          Remove-Item (Join-Path $app "data") -Recurse -Force -ErrorAction SilentlyContinue
+
       - name: 压缩为便携包
         id: zip
         shell: pwsh
